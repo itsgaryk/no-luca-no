@@ -36,4 +36,5 @@ tools/pack.py <assets folder> game.pack    # needs Pillow and ffmpeg
 | `js/play.js`, `js/cattoy.js`, `js/settings.js` | The other screens |
 | `js/screen.js` | Drawing, for a window of any shape |
 | `js/input.js`, `js/dialog.js`, `js/audio.js`, `js/storage.js` | Pointer, keys and gamepad; boxes; sound; saves |
+| `js/fullscreen.js` | The full screen button |
 | `js/pack.js`, `tools/pack.py` | Reading and making `game.pack` |

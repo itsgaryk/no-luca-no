@@ -1,4 +1,5 @@
 import { Sound } from './audio.js';
+import { showFullscreenButton } from './fullscreen.js';
 import { Game } from './game.js';
 import { Input } from './input.js';
 import { findPack, keepPack, openPack } from './pack.js';
@@ -68,6 +69,7 @@ try {
     screen.fonts = fonts;
     sound.sounds = sounds;
     screen.fit();
+    showFullscreenButton();
     run(new Game(screen, sound, new Input(canvas)));
     byId('start').hidden = true;
 } catch (error) {

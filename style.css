@@ -23,6 +23,24 @@ body {
     -webkit-touch-callout: none;
 }
 
+/* At the top right of the canvas, beside the MENU button that the game draws. */
+#fullscreen {
+    position: fixed;
+    top: calc((100dvh - min(100dvh, 100vw * 3 / 4)) / 2 + 40 * var(--unit, 1px));
+    right: calc(40 * var(--unit, 1px));
+    width: calc(56 * var(--unit, 1px));
+    height: calc(56 * var(--unit, 1px));
+    padding: 0;
+    border: 1px solid #111;
+    border-radius: calc(16 * var(--unit, 1px));
+    background: linear-gradient(#7d7a74, #45423d 50%, #6b6862);
+    cursor: pointer;
+}
+#fullscreen svg { display: block; width: 62%; margin: auto; fill: none; stroke: #fff; stroke-width: 2.5; }
+#fullscreen:focus-visible { outline: 3px solid #fff; }
+#fullscreen .leave, #fullscreen.full .enter { display: none; }
+#fullscreen.full .leave { display: inline; }
+
 #start {
     position: fixed;
     inset: 0;

@@ -2,6 +2,7 @@
 
 import { ask, dialogAction, dialogOpen } from './dialog.js';
 import { CatToy } from './cattoy.js';
+import { fullscreenButtonSpace } from './fullscreen.js';
 import { Play } from './play.js';
 import { Settings } from './settings.js';
 import { readScores, readVolumes } from './storage.js';
@@ -100,7 +101,7 @@ export class Game {
 
     /** The button at the top right that leaves a game. */
     get menuButton() {
-        return { x: this.screen.view.right - 200, y: this.screen.view.top + 40, width: 160, height: 56 };
+        return { x: this.screen.view.right - 200 - fullscreenButtonSpace(), y: this.screen.view.top + 40, width: 160, height: 56 };
     }
 
     /** The one at the bottom right of the other screens. */
