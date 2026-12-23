@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: #000;
+    color: #eef0f2;
+    font: 17px/1.5 system-ui, sans-serif;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    /* Any shape from 4:3 up. In a taller window there is empty space above and below. */
+    width: 100vw;
+    height: min(100dvh, 100vw * 3 / 4);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#start {
+    position: fixed;
+    inset: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: #1e2126;
+    text-align: center;
+}
+#start h1 { margin: auto 0 0; font-size: 44px; line-height: 1.1; }
+#start p { margin: 0 0 16px; max-width: 30em; }
+#start footer, #turn { font-size: 14px; color: #a0a7b0; }
+#start footer { margin-top: auto; }
+
+.button, dialog button {
+    border: 0;
+    background: #36393f;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+.button { display: inline-block; padding: 12px 36px; border-radius: 6px; background: #3d7a25; font-size: 20px; font-weight: 600; }
+.button:hover { background: #4a8e2e; }
+.button:focus-within { outline: 3px solid #fff; outline-offset: 3px; }
+.button input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+/* --unit is one of the 1280x720 layout's pixels, set by the game. */
+dialog {
+    width: min(94vw, max(300px, 760 * var(--unit, 1px)));
+    padding: 0;
+    border: 0;
+    background: #1e2126;
+    color: #eef0f2;
+    font-size: max(16px, 24 * var(--unit, 1px));
+}
+dialog::backdrop { background: #0009; }
+dialog h2 { margin: 0; padding: .5em .8em; border-bottom: 3px solid #4a8e2e; background: #2c3037; font-size: 1.25em; font-weight: 500; }
+dialog p { margin: .7em 1em; }
+dialog input { display: block; width: calc(100% - 2em); margin: 0 1em; padding: .4em .6em; border: 2px solid #4a8e2e; background: #0e1013; color: inherit; font: inherit; }
+dialog input:focus { outline: none; }
+#dialog-buttons { display: grid; gap: .4em; margin: .6em 1em 1em; }
+dialog button { min-height: 44px; }
+dialog button:focus, dialog button:hover { outline: none; background: #4a8e2e; }
+
+#turn { display: none; position: fixed; inset: auto 0 max(24px, env(safe-area-inset-bottom)); margin: 0; text-align: center; }
+@media (pointer: coarse) and (orientation: portrait) { #turn { display: block; } }

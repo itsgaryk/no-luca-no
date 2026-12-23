@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>No Luca No</title>
+    <meta name="description" content="Keep Luca the cat away from your breakfast.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="js/main.js"></script>
+</head>
+<body>
+    <canvas id="game"></canvas>
+
+    <main id="start">
+        <h1>No Luca No</h1>
+        <p id="status">Loading</p>
+        <div id="choose" hidden>
+            <p>This page comes without the game's art and sound. Choose your copy of the game file, <b>game.pack</b>, to play. You only need to do this once: your browser keeps it, and it is not uploaded.</p>
+            <label class="button">Choose file<input id="file" type="file"></label>
+        </div>
+        <footer>Game by Silver Dollar Games, 2011. Unofficial port.</footer>
+    </main>
+
+    <dialog id="dialog">
+        <form method="dialog">
+            <h2 id="dialog-title"></h2>
+            <p id="dialog-text"></p>
+            <input id="dialog-input" maxlength="15" autocomplete="off" spellcheck="false" aria-labelledby="dialog-text">
+            <div id="dialog-buttons"></div>
+        </form>
+    </dialog>
+
+    <p id="turn">Turn your phone sideways for a bigger picture.</p>
+    <noscript>This game needs JavaScript.</noscript>
+</body>
+</html>

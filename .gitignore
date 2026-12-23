@@ -1,0 +1,3 @@
+# The original art and sound must not be published.
+*.pack
+__pycache__/
