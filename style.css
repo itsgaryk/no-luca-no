@@ -66,9 +66,8 @@ body {
 #fullscreen svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; pointer-events: none; }
 .full .enter, :root:not(.full) .leave { display: none; }
 
-/* Seen only when loading takes a while, or fails. */
-#status { position: fixed; inset: 0; margin: auto; height: fit-content; padding: 24px; text-align: center; animation: appear 0s 0.5s both; }
-@keyframes appear { from { visibility: hidden; } }
+/* Seen only when loading fails or takes very long. */
+#status { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 24px; background: #1e2126; text-align: center; }
 
 /* --unit is one of the 1280x720 layout's pixels, set by the game. */
 dialog {

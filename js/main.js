@@ -2,8 +2,10 @@ import { Sound } from './audio.js';
 import { startFullscreen } from './fullscreen.js';
 import { Game } from './game.js';
 import { Input } from './input.js';
-import { downloadPack, openPack } from './pack.js';
+import { openPack } from './pack.js';
 import { Screen } from './screen.js';
+
+/* global menuResponse, packs, showProblem -- from index.html */
 
 const STEP = 1000 / 60; // the original runs at 60 steps a second
 const MAX_STEPS = 5; // after a stall, the game goes on instead of catching up
@@ -31,17 +33,27 @@ function run(game) {
     requestAnimationFrame(frame);
 }
 
-try {
-    const { images, fonts, sounds } = await openPack(await downloadPack(), sound.context);
-    screen.images = images;
-    screen.fonts = fonts;
-    sound.sounds = sounds;
+/** The menu's own pack comes first, so that there is a menu at once. The rest loads behind it. */
+async function start() {
+    const art = async pack => {
+        const { images, fonts } = await openPack(pack);
+        Object.assign(screen.images, images);
+        Object.assign(screen.fonts, fonts);
+    };
+    await art(menuResponse);
     screen.fit();
     const game = new Game(screen, sound, new Input(canvas));
     startFullscreen(() => game.pause());
     run(game);
+
+    openPack(fetch(packs.sounds)).then(({ sounds }) => sound.load(sounds)).catch(error => console.warn('No sound:', error));
+    await art(fetch(packs.art));
+    game.loaded = true;
+    document.documentElement.classList.add('loaded');
     status.hidden = true;
-} catch (error) {
-    console.error(error);
-    status.textContent = `The game could not start. ${error.message}`;
 }
+
+start().catch(error => {
+    console.error(error);
+    showProblem(`The game could not start. ${error.message}`);
+});

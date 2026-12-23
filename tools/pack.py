@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Packs the game's art and sound into the one small file that the page loads.
+"""Packs the game's art and sound into the three small files that the page loads.
 
-Usage: tools/pack.py <assets folder> <output file>
+Usage: tools/pack.py <assets folder> <output folder>
+
+menu.pack has what the main menu needs and loads first, art.pack the other pictures, and sounds.pack the sounds.
 
 The assets folder is what the importer of the decompilation project makes from the original game: Content/*.xnb and
 Content/Audio/*.wav. Needs Pillow and ffmpeg with libmp3lame.
 
-The pack is "NLNPACK1", the length of the header as a little-endian uint32, the header as JSON, and the files.
+A pack is "NLNPACK1", the length of the header as a little-endian uint32, the header as JSON, and the files.
 """
 import io
 import json
@@ -40,6 +42,8 @@ IMAGES = {
     "arrow": "arrow",
 }
 FONTS = {"menu": "Font", "bar": "Font2"}
+MENU_IMAGES = {"title", "pointer"}
+MENU_FONTS = {"menu"}
 UNUSED_SOUNDS = {"silverdollar"}
 
 
@@ -146,28 +150,38 @@ def seconds(path):
     return float(out)
 
 
-def main(assets, output):
-    content = Path(assets) / "Content"
-    header = {"images": {}, "fonts": {}, "sounds": {}}
-    blobs = []
+class Pack:
+    def __init__(self):
+        self.header = {"images": {}, "fonts": {}, "sounds": {}}
+        self.blobs = []
 
-    def add(data):
-        start = sum(map(len, blobs))
-        blobs.append(data)
+    def add(self, data):
+        start = sum(map(len, self.blobs))
+        self.blobs.append(data)
         return [start, len(data)]
 
+    def write(self, path):
+        text = json.dumps(self.header, separators=(",", ":")).encode()
+        path.write_bytes(MAGIC + struct.pack("<I", len(text)) + text + b"".join(self.blobs))
+        print(f"{path}: {path.stat().st_size / 1000:.0f} kB")
+
+
+def main(assets, output):
+    content = Path(assets) / "Content"
+    menu, art, sounds = Pack(), Pack(), Pack()
     for name, file in IMAGES.items():
-        header["images"][name] = add(webp(Xnb(content / f"{file}.xnb").texture(), quality=IMAGE_QUALITY))
+        pack = menu if name in MENU_IMAGES else art
+        pack.header["images"][name] = pack.add(webp(Xnb(content / f"{file}.xnb").texture(), quality=IMAGE_QUALITY))
     for name, file in FONTS.items():
+        pack = menu if name in MENU_FONTS else art
         image, font = Xnb(content / f"{file}.xnb").font()
-        header["fonts"][name] = {"image": add(webp(image, lossless=True)), **font}
+        pack.header["fonts"][name] = {"image": pack.add(webp(image, lossless=True)), **font}
     for path in sorted((content / "Audio").glob("*.wav")):
         if path.stem not in UNUSED_SOUNDS:
-            header["sounds"][path.stem] = [*add(mp3(path)), round(seconds(path), 5)]
-
-    text = json.dumps(header, separators=(",", ":")).encode()
-    Path(output).write_bytes(MAGIC + struct.pack("<I", len(text)) + text + b"".join(blobs))
-    print(f"{output}: {Path(output).stat().st_size / 1e6:.2f} MB")
+            sounds.header["sounds"][path.stem] = [*sounds.add(mp3(path)), round(seconds(path), 5)]
+    menu.write(Path(output) / "menu.pack")
+    art.write(Path(output) / "art.pack")
+    sounds.write(Path(output) / "sounds.pack")
 
 
 if __name__ == "__main__":

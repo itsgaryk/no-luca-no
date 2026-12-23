@@ -1,18 +1,24 @@
-// Sounds, the music and their volumes.
+// Sounds, the music and their volumes. The game does not wait for them, and plays silently where they do not work.
 
 const CUE_VOLUME = 0.2529; // the original's level for every sound
 
 export class Sound {
-    #context;
+    #context = null;
     #sounds = {};
     #effects;
     #music;
+    #musicOn = false;
     #loop = null; // the music's source while it plays
     #loopStart = 0; // context time at which the music's current position was 0
     #musicAt = 0; // seconds into the music while paused
 
     constructor() {
-        this.#context = new AudioContext();
+        try {
+            this.#context = new AudioContext();
+        } catch (error) {
+            console.warn('No sound:', error); // some privacy settings turn it off
+            return;
+        }
         this.#effects = this.#output();
         this.#music = this.#output();
         // Browsers hold back sound until the player does something.
@@ -22,30 +28,34 @@ export class Sound {
         document.addEventListener('visibilitychange', () => document.hidden ? this.#context.suspend() : this.#wake());
     }
 
-    get context() {
-        return this.#context;
-    }
-
-    set sounds(sounds) {
-        this.#sounds = sounds;
+    /** Takes the pack's sounds, each of which can be played once it is decoded. */
+    load(files) {
+        if (!this.#context) {
+            return;
+        }
+        for (const [name, { data, seconds }] of Object.entries(files)) {
+            this.#context.decodeAudioData(data).then(buffer => {
+                this.#sounds[name] = { buffer, seconds };
+                if (name === 'music' && this.#musicOn) {
+                    this.resumeMusic();
+                }
+            }).catch(error => console.warn(`No sound "${name}":`, error));
+        }
     }
 
     /** Volumes from 0 to 1. */
     setVolumes(effects, music) {
-        this.#effects.gain.value = CUE_VOLUME * effects;
-        this.#music.gain.value = CUE_VOLUME * music;
+        if (this.#context) {
+            this.#effects.gain.value = CUE_VOLUME * effects;
+            this.#music.gain.value = CUE_VOLUME * music;
+        }
     }
 
     play(name) {
         // While sound is held back, sounds would pile up and all start at once later.
-        if (this.#context.state === 'running') {
-            const source = this.#source(name, this.#effects);
-            source.start();
+        if (this.#sounds[name] && this.#context.state === 'running') {
+            this.#source(name, this.#effects).start();
         }
-    }
-
-    get musicPlaying() {
-        return this.#loop !== null;
     }
 
     startMusic() {
@@ -59,6 +69,7 @@ export class Sound {
     }
 
     pauseMusic() {
+        this.#musicOn = false;
         if (this.#loop) {
             this.#musicAt = (this.#context.currentTime - this.#loopStart) % this.#sounds.music.seconds;
             this.#loop.stop();
@@ -67,7 +78,8 @@ export class Sound {
     }
 
     resumeMusic() {
-        if (!this.#loop) {
+        this.#musicOn = true;
+        if (!this.#loop && this.#sounds.music) {
             this.#loop = this.#source('music', this.#music);
             this.#loop.loop = true;
             this.#loop.loopEnd = Math.min(this.#sounds.music.seconds, this.#loop.buffer.duration);

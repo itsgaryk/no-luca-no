@@ -20,9 +20,11 @@ export class Game {
     scores = readScores();
     volumes = readVolumes([100, 100, 100]); // master, sound, music
 
+    loaded = false; // whether the other screens have their pictures
+
     #current;
     #next = null; // makes the screen to go to once this one has faded out
-    #fade = FADE_STEPS;
+    #fade = 0;
     #hovering = false;
     #canvas = document.getElementById('game');
 
@@ -47,6 +49,8 @@ export class Game {
                 }
             }
             this.#current.stepBehindDialog?.();
+        } else if (this.#next && !this.loaded) {
+            // The menu stays for the moment that this takes.
         } else if (this.#next) {
             this.#fade++;
             if (this.#fade === FADE_STEPS) {

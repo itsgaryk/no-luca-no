@@ -6,9 +6,45 @@
     <title>No Luca No</title>
     <meta name="description" content="Keep Luca the cat away from your breakfast.">
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="style.css">
-    <link rel="preload" href="game.pack" as="fetch" crossorigin>
-    <script type="module" src="js/main.js"></script>
+    <!-- The versions in the addresses here come from tools/stamp.py. -->
+    <script>
+        // Up here so that the menu's pictures are on their way before the game's scripts are.
+        var packs = { menu: 'menu.pack?v=526f1ade8f', art: 'art.pack?v=8252b66c85', sounds: 'sounds.pack?v=fd4844585a' };
+        var menuResponse = fetch(packs.menu);
+
+        // And to also catch a script that cannot be loaded or read.
+        function showProblem(message) {
+            var status = document.getElementById('status');
+            if (status && !document.documentElement.classList.contains('loaded')) {
+                status.textContent = message + ' Reload the page to try again.';
+                status.hidden = false;
+            }
+        }
+        addEventListener('error', function (event) {
+            showProblem('The game could not start. ' + (event.message || 'Part of it could not be downloaded.'));
+        }, true);
+        setTimeout(function () {
+            showProblem('The game is taking a long time to load.');
+        }, 20000);
+    </script>
+    <script type="importmap">{
+        "imports": {
+            "./js/audio.js": "./js/audio.js?v=9d23ce43b6",
+            "./js/cattoy.js": "./js/cattoy.js?v=ebfec1ae94",
+            "./js/dialog.js": "./js/dialog.js?v=c36750f36f",
+            "./js/fullscreen.js": "./js/fullscreen.js?v=72619d8b6f",
+            "./js/game.js": "./js/game.js?v=f585c5ada3",
+            "./js/input.js": "./js/input.js?v=5529fc8f96",
+            "./js/main.js": "./js/main.js?v=b386792652",
+            "./js/pack.js": "./js/pack.js?v=8db22619a9",
+            "./js/play.js": "./js/play.js?v=0c00212fa8",
+            "./js/screen.js": "./js/screen.js?v=809476b2ce",
+            "./js/settings.js": "./js/settings.js?v=5f97bee6bb",
+            "./js/storage.js": "./js/storage.js?v=dae010bdc5"
+        }
+    }</script>
+    <link rel="stylesheet" href="style.css?v=ede8c69067">
+    <script type="module" src="js/main.js?v=b386792652"></script>
 </head>
 <body>
     <canvas id="game"></canvas>
@@ -20,7 +56,7 @@
         </svg>
     </button>
 
-    <p id="status">Loading</p>
+    <p id="status" role="alert" hidden></p>
 
     <dialog id="dialog">
         <form method="dialog">
