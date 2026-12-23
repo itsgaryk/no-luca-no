@@ -3,8 +3,7 @@
 Keep Luca the cat away from your breakfast: a browser version of the 2011 Xbox Live Indie Game by Silver Dollar Games,
 in plain JavaScript on a canvas. No libraries and no build step. This is an unofficial port.
 
-**The art and sound are not in this repository.** They belong to Silver Dollar Games. The page asks for them once, as a file
-called `game.pack`, and keeps them in the browser.
+The art and sound are Silver Dollar Games' work, used here with their permission. They are all in `game.pack`.
 
 ## Play
 
@@ -17,8 +16,6 @@ A gamepad works too: hold the right stick to the right.
 ```sh
 python3 -m http.server    # then open http://localhost:8000/
 ```
-
-A `game.pack` beside `index.html` is loaded without asking.
 
 `game.pack` is made from a copy of the original game. The decompilation project's importer converts the game's files into an
 assets folder, and this packs them:

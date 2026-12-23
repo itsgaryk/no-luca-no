@@ -3,23 +3,12 @@
 const MAGIC = 'NLNPACK1';
 const PACK_URL = 'game.pack';
 
-/** The pack beside the page or the one the player chose before, or null. */
-export async function findPack() {
-    const kept = await store('readonly', files => files.get(PACK_URL)).catch(() => null);
-    if (kept) {
-        return kept;
+export async function downloadPack() {
+    const response = await fetch(PACK_URL);
+    if (!response.ok) {
+        throw new Error(`The game could not be downloaded (${response.status}).`);
     }
-    const response = await fetch(PACK_URL).catch(() => null);
-    return response?.ok ? response.arrayBuffer() : null;
-}
-
-/** Checks a file that the player chose, and keeps it for the next visits. */
-export async function keepPack(file) {
-    const bytes = await file.arrayBuffer();
-    readHeader(bytes);
-    // Private windows may refuse to store it. The game still runs.
-    await store('readwrite', files => files.put(bytes, PACK_URL)).catch(() => {});
-    return bytes;
+    return response.arrayBuffer();
 }
 
 export async function openPack(bytes, audioContext) {
@@ -43,26 +32,9 @@ export async function openPack(bytes, audioContext) {
 function readHeader(bytes) {
     const text = (at, size) => new TextDecoder().decode(new Uint8Array(bytes, at, size));
     if (bytes.byteLength < 12 || text(0, MAGIC.length) !== MAGIC) {
-        throw new Error('That is not a No Luca No game file.');
+        throw new Error('The game file is damaged.');
     }
     const size = new DataView(bytes).getUint32(MAGIC.length, true);
     const start = MAGIC.length + 4 + size;
     return { header: JSON.parse(text(MAGIC.length + 4, size)), start };
-}
-
-function store(mode, action) {
-    return new Promise((resolve, reject) => {
-        const opening = indexedDB.open('no-luca-no', 1);
-        opening.onupgradeneeded = () => opening.result.createObjectStore('files');
-        opening.onerror = () => reject(opening.error);
-        opening.onsuccess = () => {
-            const transaction = opening.result.transaction('files', mode);
-            const request = action(transaction.objectStore('files'));
-            transaction.oncomplete = () => {
-                opening.result.close();
-                resolve(request.result);
-            };
-            transaction.onerror = transaction.onabort = () => reject(transaction.error);
-        };
-    });
 }
