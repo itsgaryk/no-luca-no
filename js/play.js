@@ -72,14 +72,9 @@ export class Play {
             this.#game.goToMenu();
             return;
         }
-        if (input.hit('pause')) {
-            this.#paused = !this.#paused;
+        if (this.#paused ? input.clicked || input.hit('accept') || input.hit('pause') : input.hit('pause')) {
+            this.#setPaused(!this.#paused);
             sound.play('click');
-            if (this.#paused) {
-                sound.pauseMusic();
-            } else {
-                sound.resumeMusic();
-            }
         }
         this.#flash = (this.#flash + 1) % FLASH_PERIOD;
         if (this.#paused) {
@@ -92,6 +87,21 @@ export class Play {
         }
         this.#stepCat();
         this.#countScore();
+    }
+
+    pause() {
+        if (!this.#lost) {
+            this.#setPaused(true);
+        }
+    }
+
+    #setPaused(paused) {
+        this.#paused = paused;
+        if (paused) {
+            this.#game.sound.pauseMusic();
+        } else {
+            this.#game.sound.resumeMusic();
+        }
     }
 
     /** He goes on eating. */
@@ -332,7 +342,7 @@ export class Play {
         }
         this.#game.drawButton(menuButton, 'MENU');
         if (this.#paused) {
-            screen.bar(WIDTH / 2, HEIGHT / 2 - 35, BAR_WIDTH, 'PAUSE', '#fff');
+            screen.bar(WIDTH / 2, HEIGHT / 2 - 35, BAR_WIDTH, input.touch ? 'TAP TO PLAY' : 'CLICK TO PLAY', '#fff');
         }
         if (this.#lost || this.#paused) {
             return;

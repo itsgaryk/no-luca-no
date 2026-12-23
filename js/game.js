@@ -2,7 +2,7 @@
 
 import { ask, dialogAction, dialogOpen } from './dialog.js';
 import { CatToy } from './cattoy.js';
-import { fullscreenButtonSpace } from './fullscreen.js';
+import { buttonSpace } from './fullscreen.js';
 import { Play } from './play.js';
 import { Settings } from './settings.js';
 import { readScores, readVolumes } from './storage.js';
@@ -70,6 +70,11 @@ export class Game {
         }
     }
 
+    /** Gives the player time after the picture has changed. */
+    pause() {
+        this.#current.pause?.();
+    }
+
     goTo(makeScreen) {
         this.#next = makeScreen;
     }
@@ -99,9 +104,12 @@ export class Game {
         this.sound.setVolumes(master * effects, master * music);
     }
 
-    /** The button at the top right that leaves a game. */
+    /** The button at the top right that leaves a game, left of the full screen button. */
     get menuButton() {
-        return { x: this.screen.view.right - 200 - fullscreenButtonSpace(), y: this.screen.view.top + 40, width: 160, height: 56 };
+        const GAP = 12;
+        const { view, cssPixel } = this.screen;
+        const space = Math.max(40, (buttonSpace() + GAP) * cssPixel);
+        return { x: view.right - space - 160, y: view.top + 40, width: 160, height: 56 };
     }
 
     /** The one at the bottom right of the other screens. */

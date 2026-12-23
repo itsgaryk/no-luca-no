@@ -14,7 +14,7 @@ export class Screen {
 
     #canvas;
     #context;
-    #box; // of the canvas in the window
+    #box; // of the canvas on the page
     #scale = 1; // canvas pixels for one of the layout's
     #tinted = new Map();
     #bars = new Map();
@@ -26,7 +26,9 @@ export class Screen {
 
     /** Takes the canvas's shape and size on the page. */
     fit() {
-        this.#box = this.#canvas.getBoundingClientRect();
+        // Unlike the bounding rectangle, these do not turn with the page.
+        const { offsetLeft, offsetTop, clientWidth, clientHeight } = this.#canvas;
+        this.#box = { left: offsetLeft, top: offsetTop, width: clientWidth, height: clientHeight };
         const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
         const width = Math.max(1, Math.round(this.#box.width * ratio));
         const height = Math.max(1, Math.round(this.#box.height * ratio));
@@ -43,7 +45,12 @@ export class Screen {
         document.documentElement.style.setProperty('--unit', `${this.#box.width / viewWidth}px`);
     }
 
-    /** From CSS pixels of the window to the layout. */
+    /** One of the page's CSS pixels, in the layout's. */
+    get cssPixel() {
+        return this.view.width / this.#box.width;
+    }
+
+    /** From CSS pixels of the page to the layout. */
     toLayout(x, y) {
         return {
             x: this.view.left + (x - this.#box.left) / this.#box.width * this.view.width,

@@ -1,5 +1,5 @@
 import { Sound } from './audio.js';
-import { showFullscreenButton } from './fullscreen.js';
+import { startFullscreen } from './fullscreen.js';
 import { Game } from './game.js';
 import { Input } from './input.js';
 import { downloadPack, openPack } from './pack.js';
@@ -37,8 +37,9 @@ try {
     screen.fonts = fonts;
     sound.sounds = sounds;
     screen.fit();
-    showFullscreenButton();
-    run(new Game(screen, sound, new Input(canvas)));
+    const game = new Game(screen, sound, new Input(canvas));
+    startFullscreen(() => game.pause());
+    run(game);
     status.hidden = true;
 } catch (error) {
     console.error(error);

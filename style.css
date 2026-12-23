@@ -1,9 +1,34 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+:root {
+    --width: 100vw;
+    --height: 100dvh;
+    --safe-top: env(safe-area-inset-top);
+    --safe-right: env(safe-area-inset-right);
+}
+
+/* An upright phone that cannot be locked to landscape: the page lies on its side, its top at the right of the screen. */
+:root.turned {
+    --width: 100dvh;
+    --height: 100vw;
+    --safe-top: env(safe-area-inset-right);
+    --safe-right: env(safe-area-inset-bottom);
+}
+.turned body {
+    position: fixed;
+    top: 0;
+    left: 100vw;
+    transform: rotate(90deg);
+    transform-origin: 0 0;
+}
+/* A dialog lies above the page, so it does not turn with it. */
+.turned dialog { transform: rotate(90deg); }
+
 body {
     margin: 0;
-    height: 100dvh;
+    width: var(--width);
+    height: var(--height);
     overflow: hidden;
     background: #000;
     color: #eef0f2;
@@ -15,31 +40,31 @@ body {
     inset: 0;
     margin: auto;
     /* Any shape from 4:3 up. In a taller window there is empty space above and below. */
-    width: 100vw;
-    height: min(100dvh, 100vw * 3 / 4);
+    width: var(--width);
+    height: min(var(--height), var(--width) * 3 / 4);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
 
-/* At the top right of the canvas, beside the MENU button that the game draws. */
 #fullscreen {
     position: fixed;
-    top: calc((100dvh - min(100dvh, 100vw * 3 / 4)) / 2 + 40 * var(--unit, 1px));
-    right: calc(40 * var(--unit, 1px));
-    width: calc(56 * var(--unit, 1px));
-    height: calc(56 * var(--unit, 1px));
+    top: max(10px, var(--safe-top));
+    right: max(10px, var(--safe-right));
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
     padding: 0;
-    border: 1px solid #111;
-    border-radius: calc(16 * var(--unit, 1px));
-    background: linear-gradient(#7d7a74, #45423d 50%, #6b6862);
+    border: 0;
+    border-radius: 4px;
+    background: #00000080;
+    color: #fff;
     cursor: pointer;
 }
-#fullscreen svg { display: block; width: 62%; margin: auto; fill: none; stroke: #fff; stroke-width: 2.5; }
-#fullscreen:focus-visible { outline: 3px solid #fff; }
-#fullscreen .leave, #fullscreen.full .enter { display: none; }
-#fullscreen.full .leave { display: inline; }
+#fullscreen svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; pointer-events: none; }
+.full .enter, :root:not(.full) .leave { display: none; }
 
 /* Seen only when loading takes a while, or fails. */
 #status { position: fixed; inset: 0; margin: auto; height: fit-content; padding: 24px; text-align: center; animation: appear 0s 0.5s both; }
@@ -47,7 +72,7 @@ body {
 
 /* --unit is one of the 1280x720 layout's pixels, set by the game. */
 dialog {
-    width: min(94vw, max(300px, 760 * var(--unit, 1px)));
+    width: min(.94 * var(--width), max(300px, 760 * var(--unit, 1px)));
     padding: 0;
     border: 0;
     background: #1e2126;
@@ -64,4 +89,4 @@ dialog button { min-height: 44px; }
 dialog button:focus, dialog button:hover { outline: none; background: #4a8e2e; }
 
 #turn { display: none; font-size: 14px; color: #a0a7b0; position: fixed; inset: auto 0 max(24px, env(safe-area-inset-bottom)); margin: 0; text-align: center; }
-@media (pointer: coarse) and (orientation: portrait) { #turn { display: block; } }
+@media (pointer: coarse) and (orientation: portrait) { :root:not(.turned) #turn { display: block; } }

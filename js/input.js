@@ -1,5 +1,7 @@
 // Mouse, touch, keys and gamepad, read once for each step of the game.
 
+import { escapeIsTaken, pagePlace } from './fullscreen.js';
+
 const SWIPE_LENGTH = 30; // CSS pixels
 
 const KEYS = { Enter: 'accept', Escape: 'back', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -8,7 +10,7 @@ const PAD_BUTTONS = { 0: 'accept', 1: 'back', 8: 'back', 9: 'pause', 12: 'up', 1
 const STICK_DEAD_ZONE = 0.25;
 
 export class Input {
-    // The pointer, in CSS pixels of the window.
+    // The pointer, in CSS pixels of the page.
     x = 0;
     y = 0;
     downX = 0;
@@ -53,11 +55,13 @@ export class Input {
             canvas.addEventListener(type, event => event.pointerId === this.#pointer && this.#release());
         }
         canvas.addEventListener('contextmenu', event => event.preventDefault());
+        // Or the browser takes a quick swipe for a scroll, and ignores a tap on a button just after it.
+        canvas.addEventListener('touchmove', event => event.preventDefault(), { passive: false });
 
         window.addEventListener('keydown', event => {
             const action = KEYS[event.key];
             // A dialog handles its own keys.
-            if (!action || document.querySelector('dialog[open]')) {
+            if (!action || document.querySelector('dialog[open]') || (event.key === 'Escape' && escapeIsTaken())) {
                 return;
             }
             event.preventDefault();
@@ -113,8 +117,9 @@ export class Input {
         this.#canvas.setPointerCapture(event.pointerId);
         this.#pointer = event.pointerId;
         this.down = true;
-        this.downX = this.#leftX = event.clientX;
-        this.downY = this.#leftY = event.clientY;
+        const { x, y } = pagePlace(event);
+        this.downX = this.#leftX = x;
+        this.downY = this.#leftY = y;
         this.#dragged = false;
         this.swipeDone = false;
         this.#follow(event);
@@ -127,8 +132,7 @@ export class Input {
     }
 
     #follow(event) {
-        this.x = event.clientX;
-        this.y = event.clientY;
+        ({ x: this.x, y: this.y } = pagePlace(event));
         this.touch = event.pointerType !== 'mouse';
         this.seen = true;
         this.moved = true;
