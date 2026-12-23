@@ -1,5 +1,5 @@
 import { Sound } from './audio.js';
-import { startFullscreen } from './fullscreen.js';
+import { startFullscreen } from './whole-screen.js';
 import { Game } from './game.js';
 import { Input } from './input.js';
 import { openPack } from './pack.js';

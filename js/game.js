@@ -2,7 +2,7 @@
 
 import { ask, dialogAction, dialogOpen } from './dialog.js';
 import { CatToy } from './cattoy.js';
-import { buttonSpace } from './fullscreen.js';
+import { buttonSpace } from './whole-screen.js';
 import { Play } from './play.js';
 import { Settings } from './settings.js';
 import { readScores, readVolumes } from './storage.js';

@@ -1,6 +1,7 @@
 // The full screen button, as in Techno Kitten Adventure.
 // On a phone held upright it also turns the game to landscape: with the browser's own lock, or else by turning the page.
 // An iPhone has neither that lock nor full screen for pages, so there the button only turns the page.
+// This file is not called fullscreen.js because uBlock Origin blocks every file of that name on github.io.
 
 const ESCAPE_PAUSE = 300; // milliseconds
 

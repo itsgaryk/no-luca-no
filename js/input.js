@@ -1,6 +1,6 @@
 // Mouse, touch, keys and gamepad, read once for each step of the game.
 
-import { escapeIsTaken, pagePlace } from './fullscreen.js';
+import { escapeIsTaken, pagePlace } from './whole-screen.js';
 
 const SWIPE_LENGTH = 30; // CSS pixels
 
